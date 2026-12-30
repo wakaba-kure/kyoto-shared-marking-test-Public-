@@ -1325,5 +1325,7 @@ setInterval(()=>{if(pass)refresh()},10000);
 $('sm-toggle').onclick=()=>{const b=$('sm-body'),open=b.style.display!=='none';b.style.display=open?'none':'block';$('sm-toggle').textContent=open?'開く':'閉じる'};
 $('sm-enter').onclick=async()=>{pass=$('sm-pass').value;try{if(await rpc('check_pass',{p:pass})){$('sm-mark').disabled=false;localStorage.setItem('sm-pass',pass);$('sm-msg').textContent='入りました';await refresh();collapse()}else $('sm-msg').textContent='合言葉が違います'}catch(e){$('sm-msg').textContent='接続エラー'}};
 $('sm-mark').onclick=()=>{navigator.geolocation.getCurrentPosition(async pos=>{const la=pos.coords.latitude,ln=pos.coords.longitude;try{const added=await rpc('add_marker',{p:pass,n:$('sm-name').value,la,ln,c:cell(la,ln)});if(added&&added.id){const mine=JSON.parse(localStorage.getItem('sm-mine')||'[]');mine.push(added.id);localStorage.setItem('sm-mine',JSON.stringify(mine))}$('sm-msg').textContent='マーキングしました '+cell(la,ln);await refresh();collapse()}catch(e){$('sm-msg').textContent='保存エラー'}},()=>{$('sm-msg').textContent='位置情報が許可されていません'})};
-</script></body>
+</script><div id="viewcounter" style="position:fixed;left:8px;top:8px;z-index:9997;background:rgba(0,0,0,.55);color:#fff;padding:4px 8px;border-radius:6px;font:12px sans-serif">閲覧回数 …</div>
+<script>fetch('https://enovxauvjzljzyszhluj.supabase.co/rest/v1/rpc/count_view',{method:'POST',headers:{'apikey':'sb_publishable_Zxbuz1h0c9BVD16CLDvaqg_kXjrF4-e','Content-Type':'application/json'},body:JSON.stringify({pg:'kyoto-marking'})}).then(r=>r.json()).then(v=>document.getElementById('viewcounter').textContent='閲覧回数 '+v).catch(()=>{});</script>
+</body>
 </html>
