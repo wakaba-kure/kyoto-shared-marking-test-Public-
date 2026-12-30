@@ -1304,19 +1304,20 @@ function start(){
 })();
 </script>
 
-<div id="sm" style="position:fixed;right:8px;bottom:8px;z-index:9999;background:rgba(20,20,20,.88);color:#fff;padding:10px;border-radius:10px;font:14px sans-serif;max-width:260px">
-<b>共有マーキング（テスト）</b><br>
+<div id="sm" style="position:fixed;right:8px;bottom:8px;z-index:9999;background:rgba(20,20,20,.88);color:#fff;padding:10px;border-radius:10px;font:14px sans-serif;width:190px;font-size:13px">
+<b>共有マーキング</b> <button id="sm-toggle" style="float:right">閉じる</button><div id="sm-body">
 <input id="sm-pass" type="password" placeholder="合言葉" style="width:95%;margin:4px 0">
 <input id="sm-name" placeholder="名前（任意）" style="width:95%;margin:4px 0">
 <button id="sm-enter">入る</button> <button id="sm-mark" disabled>マーキング</button>
 <div id="sm-msg" style="margin-top:6px"></div><ul id="sm-list" style="margin:6px 0;padding-left:18px;max-height:160px;overflow:auto"></ul>
-<div style="font-size:11px">位置が送られるのはマーキングを押した時だけです。常時追跡はしません。</div></div>
+<div style="font-size:11px">位置が送られるのはマーキングを押した時だけです。常時追跡はしません。</div></div></div>
 <script>
 const SB='https://enovxauvjzljzyszhluj.supabase.co',KEY='sb_publishable_Zxbuz1h0c9BVD16CLDvaqg_kXjrF4-e';
 const $=id=>document.getElementById(id);let pass='';
 async function rpc(fn,body){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(await r.text());return r.json().catch(()=>null)}
-function cell(la,ln){const oLa=35.00-7*0.027,oLn=135.75-3*0.033;const c=Math.floor((ln-oLn)/0.033),r=Math.floor((la-oLa)/0.027);return (c>=0&&c<6&&r>=0&&r<14)?'ABCDEF'[c]+'-'+(r+1):'範囲外'}
-async function refresh(){const rows=await rpc('list_markers',{p:pass});$('sm-list').innerHTML='';(rows||[]).forEach(m=>{const li=document.createElement('li');li.textContent=m.name+' '+m.cell+' '+new Date(m.created_at).toLocaleString('ja-JP');$('sm-list').appendChild(li)})}
+function cell(la,ln){const c=Math.floor((ln-135.6513)/(3/(111.32*Math.cos(35*Math.PI/180)))),r=Math.floor((la-34.812)/(3/110.99));return (c>=0&&c<6&&r>=0&&r<14)?'ABCDEF'[c]+'-'+(r+1):'範囲外'}
+const seen=new Set();async function refresh(){const rows=await rpc('list_markers',{p:pass});$('sm-list').innerHTML='';(rows||[]).forEach(m=>{const li=document.createElement('li');li.textContent=m.name+' '+m.cell;$('sm-list').appendChild(li);if(!seen.has(m.id)&&window.makeMarker){seen.add(m.id);const esc=m.name.replace(/[<>&]/g,'');makeMarker({lat:m.lat,lon:m.lng,name:'📍'+esc,sub:m.cell,cls:'main'});if(window.refreshMarkers)refreshMarkers()}})}
+$('sm-toggle').onclick=()=>{const b=$('sm-body'),open=b.style.display!=='none';b.style.display=open?'none':'block';$('sm-toggle').textContent=open?'開く':'閉じる'};
 $('sm-enter').onclick=async()=>{pass=$('sm-pass').value;try{if(await rpc('check_pass',{p:pass})){$('sm-mark').disabled=false;$('sm-msg').textContent='入りました';await refresh()}else $('sm-msg').textContent='合言葉が違います'}catch(e){$('sm-msg').textContent='接続エラー'}};
 $('sm-mark').onclick=()=>{navigator.geolocation.getCurrentPosition(async pos=>{const la=pos.coords.latitude,ln=pos.coords.longitude;try{await rpc('add_marker',{p:pass,n:$('sm-name').value,la,ln,c:cell(la,ln)});$('sm-msg').textContent='マーキングしました '+cell(la,ln);await refresh()}catch(e){$('sm-msg').textContent='保存エラー'}},()=>{$('sm-msg').textContent='位置情報が許可されていません'})};
 </script></body>
